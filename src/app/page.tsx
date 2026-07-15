@@ -1,65 +1,92 @@
-import Image from "next/image";
+'use client';
+
+import React from 'react';
+import { useGameState } from '../hooks/useGameState';
+import { Board } from '../components/Board';
+import { Timer } from '../components/Timer';
+import { MoveCounter } from '../components/MoveCounter';
+import { ControlPanel } from '../components/ControlPanel';
+import { WinModal } from '../components/WinModal';
 
 export default function Home() {
+  const {
+    cards,
+    moves,
+    elapsedTime,
+    isWon,
+    activeTheme,
+    flipCard,
+    resetGame,
+    changeTheme,
+  } = useGameState();
+
+  const solvedPairs = cards.filter(c => c.isSolved).length / 2;
+  const totalPairs = 8;
+  const progressPercent = (solvedPairs / totalPairs) * 100;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex-1 w-full flex flex-col items-center justify-between py-6 px-4 md:py-10 select-none max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="text-center mb-5 sm:mb-6">
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-pastel-teal via-pastel-purple to-pastel-pink drop-shadow-[0_0_15px_rgba(158,243,251,0.2)]">
+          NEON FLIP
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">
+          A premium memory card puzzle
+        </p>
+      </div>
+
+      {/* Info Panel (Timer, Move Counter, and Progress bar) */}
+      <div className="w-full max-w-md sm:max-w-lg mb-3">
+        <div className="flex justify-between items-center gap-2 sm:gap-3 mb-2">
+          <Timer time={elapsedTime} />
+          
+          {/* Visual Pair Progress Indicator */}
+          <div className="flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-2xl glass-panel border border-white/5 select-none text-center">
+            <span className="text-[10px] sm:text-xs uppercase tracking-widest text-slate-400/70 font-semibold mb-1">
+              Progress
+            </span>
+            <div className="flex items-center gap-2 w-full px-1">
+              <div className="flex-1 h-2 rounded-full bg-slate-900/80 border border-white/5 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pastel-teal to-pastel-purple shadow-[0_0_8px_rgba(232,196,255,0.4)] transition-all duration-500 ease-out"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              <span className="text-xs font-mono font-bold text-slate-300 min-w-[30px]">
+                {solvedPairs}/{totalPairs}
+              </span>
+            </div>
+          </div>
+
+          <MoveCounter moves={moves} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Control Panel (Theme switcher, restart button) */}
+      <ControlPanel
+        activeTheme={activeTheme}
+        onThemeChange={changeTheme}
+        onReset={() => resetGame()}
+      />
+
+      {/* Game Board */}
+      <div className="w-full flex-1 flex items-center justify-center mb-6">
+        <Board cards={cards} onCardClick={flipCard} />
+      </div>
+
+      {/* Footer / Instructions */}
+      <footer className="text-center text-[10px] sm:text-xs text-slate-500 max-w-xs sm:max-w-sm">
+        <p>First flip starts the timer. Switch themes at any time. Solve the grid in the fewest moves!</p>
+      </footer>
+
+      {/* Victory Modal */}
+      <WinModal
+        isOpen={isWon}
+        moves={moves}
+        elapsedTime={elapsedTime}
+        onPlayAgain={() => resetGame()}
+      />
+    </main>
   );
 }
